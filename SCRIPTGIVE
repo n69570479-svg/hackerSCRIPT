@@ -1,0 +1,148 @@
+local tweenService = game:GetService("TweenService")
+local playerGui = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Parent = playerGui
+screenGui.Name = "CenteredGUI"
+
+-- Основной фрейм
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 450, 0, 370)
+frame.Position = UDim2.new(0.5, 0, 0.5, 0)
+frame.AnchorPoint = Vector2.new(0.5, 0.5)
+frame.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+frame.BorderSizePixel = 0
+frame.Parent = screenGui
+
+-- Изначально окно скрыто
+frame.Visible = false
+frame.BackgroundTransparency = 1
+
+-- Создаем кнопку "Показать"/"Скрыть"
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0, 120, 0, 40)
+toggleButton.Position = UDim2.new(0.5, -60, 0, 20)
+toggleButton.AnchorPoint = Vector2.new(0.5, 0)
+toggleButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.TextSize = 16
+toggleButton.Text = "Показать"
+local btnCorner = Instance.new("UICorner", toggleButton)
+btnCorner.CornerRadius = UDim.new(0, 8)
+toggleButton.Parent = screenGui
+
+-- Анимации появления/скрытия окна
+local function fadeIn(target)
+	target.Visible = true
+	target.BackgroundTransparency = 1
+	target.Size = UDim2.new(0, 0, 0, 0)
+	local tween = tweenService:Create(target, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
+		BackgroundTransparency = 0,
+		Size = UDim2.new(0, 450, 0, 370)
+	})
+	tween:Play()
+end
+
+local function fadeOut(target)
+	local tween = tweenService:Create(target, TweenInfo.new(0.5, Enum.EasingStyle.Back), {
+		BackgroundTransparency = 1,
+		Size = UDim2.new(0, 0, 0, 0)
+	})
+	tween:Play()
+	tween.Completed:Connect(function()
+		target.Visible = false
+	end)
+end
+
+-- Создаем содержимое внутри окна
+local function createContent()
+	-- Путь к скрипту
+	local label1 = Instance.new("TextLabel")
+	label1.Text = "Путь к скрипту:"
+	label1.Size = UDim2.new(1, -20, 0, 30)
+	label1.Position = UDim2.new(0, 10, 0, 70)
+	label1.BackgroundTransparency = 1
+	label1.TextColor3 = Color3.new(1,1,1)
+	label1.Font = Enum.Font.Gotham
+	label1.TextSize = 16
+	label1.TextXAlignment = Enum.TextXAlignment.Left
+	label1.Parent = frame
+
+	local pathBox = Instance.new("TextBox")
+	pathBox.Size = UDim2.new(1, -20, 0, 30)
+	pathBox.Position = UDim2.new(0, 10, 0, 100)
+	pathBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	pathBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+	pathBox.Font = Enum.Font.Gotham
+	pathBox.TextSize = 14
+	pathBox.ClearTextOnFocus = false
+	pathBox.Parent = frame
+
+	-- Новый скрипт
+	local label2 = Instance.new("TextLabel")
+	label2.Text = "Новый скрипт:"
+	label2.Size = UDim2.new(1, -20, 0, 30)
+	label2.Position = UDim2.new(0, 10, 0, 140)
+	label2.BackgroundTransparency = 1
+	label2.TextColor3 = Color3.new(1,1,1)
+	label2.Font = Enum.Font.Gotham
+	label2.TextSize = 16
+	label2.TextXAlignment = Enum.TextXAlignment.Left
+	label2.Parent = frame
+
+	local scriptBox = Instance.new("TextBox")
+	scriptBox.Size = UDim2.new(1, -20, 0, 130)
+	scriptBox.Position = UDim2.new(0, 10, 0, 170)
+	scriptBox.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	scriptBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+	scriptBox.Font = Enum.Font.Gotham
+	scriptBox.TextSize = 14
+	scriptBox.TextWrapped = true
+	scriptBox.ClearTextOnFocus = false
+	scriptBox.Parent = frame
+
+	local changeButton = Instance.new("TextButton")
+	changeButton.Text = "Изменить скрипт"
+	changeButton.Size = UDim2.new(0, 150, 0, 40)
+	changeButton.Position = UDim2.new(0.005, 0, 0.88, 0) -- чуть ниже -- чуть выше
+	changeButton.AnchorPoint = Vector2.new(0, 0)
+	changeButton.BackgroundColor3 = Color3.fromRGB(0, 120, 255)
+	changeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+	changeButton.Font = Enum.Font.GothamBold
+	changeButton.TextSize = 16
+	local btnCorner = Instance.new("UICorner", changeButton)
+	btnCorner.CornerRadius = UDim.new(0, 8)
+	changeButton.Parent = frame
+
+	changeButton.MouseButton1Click:Connect(function()
+		local path = pathBox.Text
+		local newScriptContent = scriptBox.Text
+		local scriptToChange = game:FindFirstChild(path)
+		if scriptToChange and scriptToChange:IsA("Script") then
+			scriptToChange.Source = newScriptContent
+			print("Скрипт успешно изменен")
+		else
+			print("Скрипт по пути не найден или это не скрипт")
+		end
+	end)
+end
+
+createContent()
+
+local windowOpen = false -- состояние окна
+
+-- Обработка клика по кнопке "Показать"/"Скрыть"
+toggleButton.MouseButton1Click:Connect(function()
+	if not windowOpen then
+		-- Открываем окно
+		fadeIn(frame)
+		toggleButton.Text = "Скрыть"
+		windowOpen = true
+	else
+		-- Закрываем окно
+		fadeOut(frame)
+		toggleButton.Text = "Показать"
+		windowOpen = false
+	end
+end)
